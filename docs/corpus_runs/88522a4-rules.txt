@@ -1,0 +1,128 @@
+$ node tools/measure-gameplay-rules.cjs    (the committed fixtures, at 88522a4)
+logs read: 14
+
+=== range: pillbox fires at a visible tank, by pixels from pillbox to tank ===
+29974 fires with the tank's position in the same record
+  120:456 121:441 122:421 123:441 124:386 125:376 126:385 127:396 128:396 129:282 130:271 131:197 132:154 133:142 134:114 135:82 136:48 137:50 138:24 139:22 140:12
+the 2095 of them in logs with a record every 2-3 ticks, where the position is freshest:
+  120:25 121:33 122:39 123:34 124:34 125:31 126:35 127:34 128:24 129:23 130:17 131:4 132:3 133:1 134:0 135:0 136:0 137:1 138:0 139:0 140:0
+near-axial fires (the other axis within 32 px), by the side the tank is on:
+  W  124:44 125:37 126:56 127:45 128:60 129:30 130:39 131:28 132:29 133:17 134:13
+  N  124:15 125:14 126:9 127:21 128:20 129:11 130:11 131:7 132:8 133:6 134:3
+  E  124:25 125:42 126:38 127:25 128:33 129:15 130:16 131:6 132:9 133:10 134:6
+  S  124:39 125:34 126:48 127:30 128:42 129:13 130:22 131:8 132:8 133:7 134:8
+
+=== fastest: the densest 21 consecutive fires of one pillbox at one tank ===
+logs by record cadence, and where the span of their densest 20 gaps falls:
+cadence   logs    under 90   90-96   97-99   100     101-104   105+
+2-3       2       0          0       0       1       0         1
+4-7       4       0          4       0       0       0         0
+8-10      4       1          1       2       0       0         0
+11-14     4       3          1       0       0       0         0
+log               record cadence   span of 20 gaps   ticks per gap
+emulator_solo     2-6              206               10.30
+fast_ring         2-6              100               5.00
+long_game         12-13            87                4.35
+20010406.1-A      13-14            90                4.50
+20010412.1-A      8-9              10                0.50
+20010412.2-A      8-9              99                4.95
+20010817.1-A      12-13            86                4.30
+20020915.1-A      13-14            87                4.35
+20030330.1-A      6-7              96                4.80
+20030330.2-A      6-7              92                4.60
+20030619.1-A      7-8              95                4.75
+20040907.1-A      8-9              91                4.55
+20040907.2-A      7-8              95                4.75
+pill_dump         8-9              98                4.90
+(a ring stamps a burst up to one record interval short, and a stalled ring delivers its backlog under one stamp)
+
+=== hidden: fires at a tank hidden in forest in this record and its record before ===
+75 fires; pillbox within 50 px: 2
+the rest, by ticks since the tank's own last shot:  0-50: 6  50-100: 21  100-150: 26  150-200: 19  200-215: 1  215-250: 0  250-300: 0  300-500: 0  500-1000: 0  1000+: 0
+hidden tanks with no shot for 215 ticks, by distance to the nearest live hostile pillbox:
+    0-48  px     185 ticks  1 fires from it
+   49-64  px     520 ticks  0 fires from it
+   65-96  px    8446 ticks  0 fires from it
+   97-128 px   18013 ticks  0 fires from it
+
+=== turning: ticks per sector on rough ground (river, swamp, crater, rubble) ===
+logs by record cadence:
+cadence   steps   mean    single steps (ticks:count)
+2-3       2       37.00   31:1 43:1
+4-7       12      31.67   26:1 29:2 31:5 32:1 35:1 37:2
+8-10      18      32.28   23:1 26:1 29:1 31:2 32:6 33:5 34:2 36:1 43:1
+11-14     71      30.94   24:6 25:19 26:6 27:6 29:1 30:1 36:2 37:12 38:11 39:4 40:3 41:1
+log               record cadence   steps   mean    single steps (ticks:count)
+emulator_solo     2-6              1       43.0    43:1
+fast_ring         2-6              1       31.0    31:1
+long_game         12-13            64      31.3    12:1 24:6 25:19 26:5 27:2 36:2 37:12 38:11 39:4 40:3 41:1
+20010406.1-A      13-14            3       27.7    26:1 27:1 30:1
+20010412.1-A      8-9              1       29.0    29:1
+20010412.2-A      8-9              4       33.5    23:1 32:1 36:1 43:1
+20020915.1-A      13-14            4       27.5    27:3 29:1
+20030330.1-A      6-7              4       30.8    26:1 31:2 35:1
+20030330.2-A      6-7              5       32.0    29:1 31:2 32:1 37:1
+20030619.1-A      7-8              3       32.3    29:1 31:1 37:1
+20040907.1-A      8-9              8       31.6    26:1 31:2 32:4 33:2 34:1
+pill_dump         8-9              5       33.0    32:1 33:3 34:1
+pooled: 103 steps in 3232 ticks, 31.38 ticks per sector (runs with a step over 45 ticks, a pause, left out)
+
+=== bases ===
+base armour (model) just before an armour drain, 4736 drains: below 15: 0
+  15:45 16:55 17:34 18:54 19:34 20:34 21:39 22:39 23:51 24:34  25+: 4317
+base armour (model) just before a shell drain, 35835 drains: below 15: 3579, below 10: 624, below 5: 167
+first drain after arriving on a base, ticks since the tank's last record off it, 1989 arrivals:
+  under 60: 0  60-99: 3  100-109: 102  110-119: 437  120-149: 208  150+: 1239
+
+=== trees: gaps between one sender's regrowths ===
+2157 gaps: shortest 1011, 1% 1033, 10% 1120, median 1644, 90% 3014; under 1000: 0
+ground the tree grew on (terrain code:count): 3:3 7:2217
+
+=== man ===
+at the job's event, pixels from the square's own position (larger axis), 5474 jobs: 0:245 1:2678 2:2551
+ticks from the event to his first move, logs with a record every 2-3 ticks: 16:1 17:5 18:15 19:20 20:101 21:39 22:45 23:40 24:31 25:18 26:43 27:6 28:1
+the same, all logs: 7:1 8:2 9:5 10:5 11:20 12:199 13:331 14:148 15:137 16:204 17:186 18:147 19:140 20:173 21:108 22:146 23:243 24:520 25:1267 26:446 27:178 28:98 29:48 30:39 31:22 32:20 33:6 34:7 35:6 36:4 37:6 38:6 39:3 45:1
+
+=== starts ===
+respawns: 638, exactly on a start square: 633
+  where some starts were clear and some not: 474 of 475 took a clear one (by chance: 260)
+parachutes after a man's death: 255, first seen within 4 px of a start: 254
+  where some starts were clear and some not: 184 of 185 took a clear one (by chance: 99)
+(clear: no tank within 16 squares, the respawning player's own excepted, and no grounded pillbox within 9)
+
+=== wreck: slide of a tank at speed 0 when killed, last live position to last flame ===
+26 wrecks: median 82 px, 90% 92, longest 93
+  24:1 32:1 48:1 56:1 64:1 72:6 80:9 88:6  (8 px bins)
+
+=== walls: shells on a shot building, called by a table of so many squares ===
+3708 hits: 2757 left it unchanged, 951 made rubble
+table size   hits called wrongly
+4            565
+8            513
+12           494
+14           489
+15           480
+16           472
+17           481
+18           485
+20           495
+24           529
+32           546
+no limit     663
+hits that a table of 16 and one with no limit call differently: 191; the table of 16 right in 191
+(two shells down in one record interval are both called on the count before either, so some error is common to every size)
+
+=== one-player logs ===
+emulator_solo fording: 70 ticks on river without a boat; "52 ticks, then every 16" takes 2 pairs
+emulator_solo fording: 399 ticks on river without a boat; "52 ticks, then every 16" takes 22 pairs
+emulator_solo pill 2 rested gaps: 100 100 101 102 102 100 103 106 101
+emulator_solo pill 2 fastest gaps: 8 6 6 4 6 5 7 6 6 6 5 7 8
+emulator_solo pill 1 rested gaps: 102 102 100 105 102
+emulator_solo pill 0 rested gaps: 98 103 101 99 102 102 100
+emulator_solo pill 7 rested gaps: 107 98 102 98 102 100
+emulator_solo pill 7 fastest gaps: 8 8 4 6 6 4 6 4 6 4 6 6 6 6 6 7 7 6 8
+emulator_solo pill 10 rested gaps: 102 100 100 103 103 101 102 100 104
+emulator_solo pill 11 rested gaps: 103 102 105 101 102 100 102
+emulator_solo pill 6 rested gaps: 99 100 102
+emulator_solo pill 13 rested gaps: 100 98 100
+emulator_solo pill 8 fastest gaps: 6 0 2 6 6 6 6 8 6 8 6 8 8 8 8
