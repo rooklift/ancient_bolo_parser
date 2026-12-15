@@ -8,7 +8,11 @@
  *
  * The craters are the exception: WinBolo has one crater tile, Bolo has 16
  * (crater0..crater15, Bolo's own drawings recoloured to the palette of the
- * rest), chosen by Bolo's rule rather than anything in screencalc.c. */
+ * rest), chosen by Bolo's rule rather than anything in screencalc.c.
+ *
+ * road_water_lone, the road with water on all four sides, is Bolo's drawing
+ * too, recoloured the same way: WinBolo drew its own picture for that tile.
+ * Both games pick it by the same rule. */
 "use strict";
 (function () {
 
